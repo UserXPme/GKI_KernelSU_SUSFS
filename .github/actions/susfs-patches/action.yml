@@ -220,6 +220,10 @@ runs:
             python3 "${{ github.workspace }}/.github/scripts/susfs_618_namespace_mnt_t_flags.py" \
               "$PWD" "50_add_susfs_in_gki-${{ inputs.version }}.patch"
           fi
+          if [ "${{ inputs.version }}" = "android12-5.10" ]; then
+            python3 "$GITHUB_WORKSPACE/.github/scripts/susfs_stat_out_path.py" \
+            "$PWD" "50_add_susfs_in_gki-android12-5.10.patch"
+          fi
           # Deliberately no --forward (PR #342 uses --batch --forward here):
           # a reversed/already-applied hunk must fail loudly, not be skipped.
           patch -p1 < 50_add_susfs_in_gki-${{ inputs.version }}.patch
