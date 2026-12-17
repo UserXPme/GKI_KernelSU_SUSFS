@@ -1,0 +1,22 @@
+name: 'Setup ZeroMount'
+description: 'Apply the ZeroMount patch (experimental)'
+inputs:
+  version:
+    description: 'GKI version, e.g. android12-5.10'
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Apply ZeroMount patch
+      shell: bash
+      working-directory: ${{ github.workspace }}/kernel/common
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        set -euo pipefail
+        PATCHNAME="60_zeromount-${VERSION}.patch"
+        curl -fsSL --retry 3 \
+          "https://raw.githubusercontent.com/Enginex0/Super-Builders/refs/heads/main/${VERSION}/WildKSU/patches/${PATCHNAME}" \
+          -o "$PATCHNAME"
+        test -s "$PATCHNAME"
+        patch -p1 -F3 --no-backup-if-mismatch < "$PATCHNAME"
