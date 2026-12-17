@@ -408,17 +408,11 @@ jobs:
           commit: ${{ inputs.nomount_commit }}
           kernel_version: ${{ inputs.kernel_version }}
 
-      - name: Integrate Re-Kernel
-        if: contains(inputs.feature_set, 'ReKernel')
-        uses: ./.github/actions/rekernel
-        with:
-          kernel_version: ${{ inputs.kernel_version }}
-
       - name: Integrate ZeroMount
-        if: contains(inputs.feature_set, 'ZeroMount')
+        if: contains(inputs.feature_set, 'ZeroMount') && contains(inputs.feature_set, 'SUSFS')
         uses: ./.github/actions/zeromount
         with:
-          kernel_version: ${{ inputs.kernel_version }}
+          version: ${{ inputs.version }}
 
       - name: Apply Kernel Branding
         uses: ./.github/actions/apply-kernel-branding
