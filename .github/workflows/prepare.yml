@@ -86,6 +86,10 @@ on:
         required: false
         type: string
         default: "4k"
+      custom_kernel:
+        required: false
+        type: string
+        default: 'None'
 
 jobs:
   generate-matrix:
@@ -342,5 +346,6 @@ jobs:
       keep_kmi: ${{ inputs.keep_kmi }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch }}
       page_size: ${{ inputs.page_size }}
+      custom_kernel: ${{ inputs.custom_kernel }}
       stock_config_artifact: stock-configs-${{ needs.generate-matrix.outputs.version_slug }}
     secrets: inherit
