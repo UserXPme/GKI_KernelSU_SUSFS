@@ -81,6 +81,10 @@ on:
         required: false
         type: string
         default: ""
+      custom_kernel:
+        required: false
+        type: string
+        default: 'None'
 
 jobs:
   build-gki:
@@ -402,6 +406,18 @@ jobs:
         uses: ./.github/actions/nomount
         with:
           commit: ${{ inputs.nomount_commit }}
+          kernel_version: ${{ inputs.kernel_version }}
+
+      - name: Integrate Re-Kernel
+        if: contains(inputs.feature_set, 'ReKernel')
+        uses: ./.github/actions/rekernel
+        with:
+          kernel_version: ${{ inputs.kernel_version }}
+
+      - name: Integrate ZeroMount
+        if: contains(inputs.feature_set, 'ZeroMount')
+        uses: ./.github/actions/zeromount
+        with:
           kernel_version: ${{ inputs.kernel_version }}
 
       - name: Apply Kernel Branding
