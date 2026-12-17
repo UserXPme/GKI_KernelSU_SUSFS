@@ -32,7 +32,7 @@ on:
           - 6.6.x-android15
           - 6.12.x-android16
           - 6.18.x-android17
-        default: All
+        default: 5.10.x-android12
       os_patch_level:
         description: "Patch date (YYYY-MM), kernel sublevel, lts, or All (no filter)"
         required: true
@@ -65,6 +65,7 @@ on:
         description: "Root Flavor"
         type: choice
         options:
+          - KernelSU-Next + BakaSU
           - KernelSU-Next
           - KernelSU
           - BakaSU
@@ -73,7 +74,7 @@ on:
           - FinaSU
           - No Root
           - All (KernelSU-Next + KernelSU + BakaSU)
-        default: All (KernelSU-Next + KernelSU + BakaSU)
+        default: KernelSU-Next + BakaSU
       use_susfs:
         description: "SUSFS"
         type: boolean
@@ -122,6 +123,21 @@ on:
         description: "Render release notes preview only (skip all builds + release)"
         type: boolean
         default: false
+      use_rekernel:
+        description: 'Re-kernel'
+        required: false
+        type: boolean
+        default: false
+      add_zeromount:
+        description: 'Add ZERoMount support (main)'
+        required: false
+        type: boolean
+        default: false
+      custom_kernel:
+        description: "Custom kernel (AOSP)"
+        type: choice
+        options: [ "None", "UserXP", "playground", "EvoX", "zylhdrXP" ]
+        default: "None"
   # schedule:  # nightly automatic builds disabled - user opt-in via workflow_dispatch only
   #   - cron: "0 5 * * 1" # Monday 12am EST (5am UTC)
 
@@ -549,6 +565,7 @@ jobs:
             F_SUSFS=true;  F_NOMOUNT=true; F_BBG=true;  F_NET=true
             F_DS=true;     F_USBA=true;    F_NTSYNC=true; F_PTRACE=true; F_UNICODE=true
             F_PERF=false; F_MISC=true
+            F_REKERNEL=false; F_ZEROMOUNT=false
           else
             F_SUSFS="${{ inputs.use_susfs }}";   F_NOMOUNT="${{ inputs.use_nomount }}"
             F_BBG="${{ inputs.use_bbg }}";        F_NET="${{ inputs.use_net }}"
@@ -556,6 +573,7 @@ jobs:
             F_NTSYNC="${{ inputs.use_ntsync }}"
             F_PTRACE="${{ inputs.use_ptrace }}";  F_UNICODE="${{ inputs.use_unicode }}"
             F_PERF="${{ inputs.use_perf }}"; F_MISC="${{ inputs.use_misc }}"
+            F_REKERNEL="${{ inputs.use_rekernel }}"; F_ZEROMOUNT="${{ inputs.add_zeromount }}"
           fi
 
           FEATURES=""
@@ -570,6 +588,8 @@ jobs:
           [ "$F_UNICODE" = "true" ] && FEATURES="${FEATURES}Unicode+"
           [ "$F_PERF" = "true" ] && FEATURES="${FEATURES}Perf+"
           [ "$F_MISC" = "true" ] && FEATURES="${FEATURES}Misc+"
+          [ "$F_REKERNEL" = "true" ] && FEATURES="${FEATURES}ReKernel+"
+          [ "$F_ZEROMOUNT" = "true" ] && FEATURES="${FEATURES}ZeroMount+"
           echo "feature_set=${FEATURES%+}" >> "$GITHUB_OUTPUT"
 
       - name: Clone shared source repos once
@@ -722,6 +742,7 @@ jobs:
       os_patch_level: ${{ inputs.os_patch_level || 'All' }}
       allow_version_mismatch: ${{ inputs.allow_version_mismatch || false }}
       page_size: ${{ inputs.page_size || '4k' }}
+      custom_kernel: ${{ inputs.custom_kernel || 'None' }}
     secrets: inherit
 
   build-android13-5-10:
