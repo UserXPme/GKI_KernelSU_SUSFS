@@ -14,6 +14,9 @@ inputs:
   os_patch_level:
     description: 'OS patch level (e.g. 2024-01)'
     required: true
+  custom_kernel:
+    required: false
+    default: 'None'
 
 outputs:
   deprecated_branch:
@@ -30,6 +33,8 @@ runs:
       id: sync
       shell: bash
       working-directory: ${{ github.workspace }}/kernel
+      env:
+        CUSTOM_KERNEL: ${{ inputs.custom_kernel }}
       run: |
         set -euo pipefail
 
@@ -45,6 +50,18 @@ runs:
           if [ "$depth" != "0" ]; then
             depth_flag="--depth=${depth}"
           fi
+
+          if [ "${CUSTOM_KERNEL}" != "None" ]; then
+            echo "CUSTOM kernel: ${CUSTOM_KERNEL}"
+            repo init -u https://github.com/UserXP-web/kernel_build -b main \
+              -m "manifest/${CUSTOM_KERNEL}.xml" ${depth_flag} || { echo "ERROR: repo init failed" >&2; return 1; }
+            DEFAULT_MANIFEST_PATH=".repo/manifests/manifest/${CUSTOM_KERNEL}.xml"
+            TAG_FALLBACK=""
+            echo "deprecated=false" >> $GITHUB_OUTPUT
+            echo "tag_fallback=" >> $GITHUB_OUTPUT
+            return 0
+          fi
+          
           repo init -u https://android.googlesource.com/kernel/manifest -b common-${FORMATTED_BRANCH} ${depth_flag} || { echo "ERROR: repo init failed" >&2; return 1; }
           REMOTE_BRANCH=$(git ls-remote https://android.googlesource.com/kernel/common ${FORMATTED_BRANCH}) || { echo "ERROR: git ls-remote failed" >&2; return 1; }
           DEFAULT_MANIFEST_PATH=.repo/manifests/default.xml
