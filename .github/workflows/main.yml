@@ -191,6 +191,8 @@ jobs:
 
       - name: Resolve latest component commits
         id: resolve
+        env:
+          SCHED_SUSFS: ${{ inputs.use_susfs }}
         shell: bash
         run: |
           set -euo pipefail
