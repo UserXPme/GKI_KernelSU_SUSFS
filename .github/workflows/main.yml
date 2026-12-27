@@ -117,7 +117,7 @@ on:
       use_bpf:
         description: "BPF Stack (BTF + eBPF + FUSE-BPF). Stock =y on 5.15+; on android12-5.10 this step is the only thing that enables BTF"
         type: boolean
-        default: true
+        default: false
       use_misc:
         description: 'Misc baseline: OVERLAY_FS, TMPFS_XATTR/POSIX_ACL, KALLSYMS_ALL'
         type: boolean
