@@ -394,6 +394,10 @@ jobs:
         if: ${{ inputs.kernel_version == '5.10' }}
         run: python3 .github/scripts/add_epoll_pwait2.py kernel/common
 
+      - name: Fix HyperOS flicker
+        if: ${{ inputs.kernel_version == '5.10' && steps.extract.outputs.sublevel > 236 }}
+        run: python3 .github/scripts/fix_hyperos_flicker.py kernel/common
+
       # In-kernel NoMount integration is disabled: NoMount now ships only as
       # the LKM/metamodule built by the build-nomount-module job.
       - name: Apply Kernel Branding
